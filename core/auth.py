@@ -8,9 +8,12 @@ def _credentials() -> dict:
     users_raw = st.secrets.get("auth", {}).get("users", {})
     usernames = {}
     for username, data in users_raw.items():
+        name = str(data.get("name", username))
+        parts = name.split(" ", 1)
         usernames[str(username)] = {
             "email": str(data.get("email", username)),
-            "name": str(data.get("name", username)),
+            "first_name": parts[0],
+            "last_name": parts[1] if len(parts) > 1 else "",
             "password": str(data["password"]),
         }
     return {"usernames": usernames}
@@ -44,13 +47,17 @@ def render_auth_page() -> None:
         """, unsafe_allow_html=True)
 
     auth = get_authenticator()
-    _, auth_status, _ = auth.login("Acceso privado", "main")
+    # v0.4.x: login() devuelve None, el estado queda en st.session_state["authentication_status"]
+    auth.login(location="main")
 
-    if auth_status is False:
+    status = st.session_state.get("authentication_status")
+    if status is True:
+        st.rerun()
+    elif status is False:
         _, col, _ = st.columns([1, 1.1, 1])
         with col:
-            st.error("Correo o contraseña incorrectos.")
-    elif auth_status is None:
+            st.error("Usuario o contraseña incorrectos.")
+    else:
         _, col, _ = st.columns([1, 1.1, 1])
         with col:
-            st.caption("Escribe tu correo (como usuario) y contraseña.")
+            st.caption("Escribe tu usuario y contraseña.")

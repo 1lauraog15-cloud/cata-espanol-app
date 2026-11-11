@@ -3,6 +3,7 @@ __pycache__/
 *.pyo
 .DS_Store
 .env
+.streamlit/secrets.toml
 cata españ*
 cata_app_espanol_v5.py
 README copia.md

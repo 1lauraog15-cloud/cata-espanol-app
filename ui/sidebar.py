@@ -4,6 +4,7 @@ from typing import List, Tuple
 import streamlit as st
 
 from modules.verbos_module import render_sidebar as _render_verbos_filters
+from core.auth import get_authenticator
 
 
 def _nav(key: str, icon: str, label: str) -> None:
@@ -77,5 +78,16 @@ def render_sidebar() -> Tuple[str, List[str], list, list]:
         base_items, weighted_items = [], []
         if modulo == "📗 Verbos + Preposición":
             base_items, weighted_items = _render_verbos_filters(nivel_filter)
+
+        # ── Usuario / sesión ──────────────────────────────────────
+        st.markdown('<div class="nav-divider"></div>', unsafe_allow_html=True)
+        username = st.session_state.get("username", "")
+        if username:
+            st.markdown(
+                f'<div style="font-size:0.72rem;color:#999;padding:0.2rem 0.5rem 0.4rem;">'
+                f'{username}</div>',
+                unsafe_allow_html=True,
+            )
+        get_authenticator().logout("Cerrar sesión", "sidebar", key="sidebar_logout")
 
     return modulo, nivel_filter, base_items, weighted_items

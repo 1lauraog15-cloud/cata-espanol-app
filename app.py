@@ -3,6 +3,7 @@ import streamlit as st
 from core.config import PAGE_CONFIG
 from core.state import init_all_state
 from core.styles import load_css
+from core.auth import is_authenticated, render_auth_page, get_authenticator
 from ui.sidebar import render_sidebar
 from ui.home import render_home
 from modules.verbos_module import render as render_verbos
@@ -21,6 +22,14 @@ from modules.diagnostico_module import render as render_diagnostico
 # ── Config ────────────────────────────────────────────────────────
 st.set_page_config(**PAGE_CONFIG)
 load_css()
+
+# ── Auth ──────────────────────────────────────────────────────────
+# get_authenticator() must be called on every load to restore cookie sessions
+get_authenticator()
+if not is_authenticated():
+    render_auth_page()
+    st.stop()
+
 init_all_state()
 
 # ── Sidebar ───────────────────────────────────────────────────────
